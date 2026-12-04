@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Can I Be Your Boyfriend? 💌</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    min-height:100vh;
+    overflow-x:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:Arial, Helvetica, sans-serif;
+    background:linear-gradient(135deg,#3a0ca3,#b5179e,#ff4d6d);
+}
+
+.container,
+.celebration{
+    text-align:center;
+    width:100%;
+    max-width:500px;
+    color:white;
+    padding:20px;
+}
+
+h1{
+    font-size:2.3rem;
+    margin-bottom:20px;
+}
+
+p{
+    font-size:1.2rem;
+    line-height:1.6;
+    margin-bottom:35px;
+}
+
+.message{
+    font-size:1.2rem;
+    margin:25px 0;
+    display:none;
+    color:#ffeb3b;
+    font-weight:bold;
+}
+
+.button-container{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    align-items:center;
+}
+
+button{
+    width:200px;
+    padding:14px 20px;
+    font-size:17px;
+    border:none;
+    border-radius:50px;
+    cursor:pointer;
+    color:white;
+    transition:all 0.2s;
+    box-shadow:0 6px 12px rgba(0,0,0,0.3);
+}
+
+button:hover,
+button:active{
+    transform:scale(1.08);
+    box-shadow:0 0 20px #ff8fa3;
+}
+
+#yesBtn{
+    background:#e62456;
+}
+
+#noBtn{
+    background:#1565c0;
+}
+
+#noBtn.is-yes{
+    background:#e62456;
+}
+
+/* Celebration */
+.celebration{
+    display:none;
+}
+
+.celebration h2{
+    font-size:2.4rem;
+    margin-bottom:15px;
+}
+
+.movie-box{
+    width:300px;
+    height:300px;
+    margin:20px auto;
+    border-radius:20px;
+    overflow:hidden;
+    background:white;
+}
+
+.movie-box video{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.float{
+    position:fixed;
+    top:0;
+    font-size:28px;
+    animation:floatUp linear forwards;
+    pointer-events:none;
+}
+
+@keyframes floatUp{
+    from{ transform:translateY(110vh); opacity:1; }
+    to{ transform:translateY(-20vh); opacity:0; }
+}
+
+.notification{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:85%;
+    max-width:360px;
+    text-align:center;
+    background:rgba(58,12,60,0.95);
+    color:white;
+    padding:25px 35px;
+    border-radius:20px;
+    font-size:1.4rem;
+    display:none;
+    z-index:1000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="main">
+    <h1>Can I Be Your Boyfriend my popcorn?😔💌</h1>
+
+        Everything is more fun with you in it.<br><br>
+        So, will you let me be yours? ❤️
+    </p>
+
+    <div class="message" id="trickMessage">
+        😛 alelele... now there are two yeses, pick one
+    </div>
+
+    <div class="button-container">
+        <button id="yesBtn">YES! 😼</button>
+        <button id="noBtn">No ☹️</button>
+    </div>
+</div>
+
+<div class="celebration" id="celebrate">
+    <h2>YAY!! You are now my girlfriend 🥳❤️</h2>
+    <p>No take-backs my princess 😉</p>
+
+    <div class="movie-box" id="videoBox">
+        <video id="celebrationVideo" muted playsinline loop>
+            <source src="chroma-keyed-video.webm" type="video/webm">
+        </video>
+    </div>
+</div>
+
+<div class="notification" id="customAlert">
+    Best yes ever 😼💕
+</div>
+
+<video id="bgSound" style="display:none;" playsinline>
+    <source src="cat.mp4" type="video/mp4">
+</video>
+
+<script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const celebrate = document.getElementById("celebrate");
+    const main = document.getElementById("main");
+    const trickMessage = document.getElementById("trickMessage");
+    const customAlert = document.getElementById("customAlert");
+
+    const MAX_DODGES = 8;
+    let stage = "start";   // start -> twoYes -> dodge -> final
+    let dodges = 0;
+    let lastDodge = 0;
+    let runner = null;     // the button that becomes "No" and runs away
+
+    [yesBtn, noBtn].forEach(btn => {
+        btn.addEventListener("click", () => handleClick(btn));
+
+        // Mouse: run away on hover
+        btn.addEventListener("pointerenter", (e) => {
+            if (e.pointerType === "mouse") dodge(btn);
+        });
+
+        // Phone: run away on tap
+        btn.addEventListener("pointerdown", () => dodge(btn));
+    });
+
+    function handleClick(btn) {
+        // Ignore the click left over from a tap that just made it dodge
+        if (Date.now() - lastDodge < 400) return;
+
+        if (stage === "start") {
+            // Whichever is pressed first, "No" turns into a second "Yes"
+            stage = "twoYes";
+            noBtn.textContent = "YES! 💌";
+            noBtn.classList.add("is-yes");
+            trickMessage.style.display = "block";
+        } else if (stage === "twoYes") {
+            // The clicked one disappears, the other becomes "No"
+            stage = "dodge";
+            btn.style.visibility = "hidden";
+            runner = (btn === yesBtn) ? noBtn : yesBtn;
+            runner.textContent = "No ☹️";
+            runner.style.background = "#1565c0";
+            trickMessage.textContent = "😛 alelele... now catch me if you can";
+        } else if (stage === "dodge") {
+            dodge(btn);    // covers keyboard presses
+        } else if (btn === runner) {
+            showCelebration();
+        }
+    }
+
+    function dodge(btn) {
+        if (stage !== "dodge" || btn !== runner) return;
+        // One tap can fire two events, so only count it once
+        if (Date.now() - lastDodge < 250) return;
+
+        lastDodge = Date.now();
+        dodges++;
+
+        const btnW = btn.offsetWidth;
+        const btnH = btn.offsetHeight;
+
+        if (btn.style.position !== "fixed") {
+            const rect = btn.getBoundingClientRect();
+            btn.style.left = `${rect.left}px`;
+            btn.style.top = `${rect.top}px`;
+            btn.style.position = "fixed";
+            // Move it to <body> so it is placed relative to the screen
+            document.body.appendChild(btn);
+            btn.offsetHeight;
+        }
+
+        const padding = 20;
+        const maxX = Math.max(0, window.innerWidth - btnW - padding * 2);
+        const maxY = Math.max(0, window.innerHeight - btnH - padding * 2);
+
+        btn.style.left = `${padding + Math.random() * maxX}px`;
+        btn.style.top = `${padding + Math.random() * maxY}px`;
+
+        if (dodges >= MAX_DODGES) {
+            stage = "final";
+            btn.textContent = "YES! 💖";
+            btn.style.background = "#e62456";
+            trickMessage.textContent = "Okay okay, you can press it now 🥺";
+        }
+    }
+
+    function showCelebration() {
+        main.style.display = "none";
+        if (runner) runner.style.display = "none";
+        celebrate.style.display = "block";
+
+        document.getElementById("bgSound").play().catch(() => {});
+        document.getElementById("celebrationVideo").play().catch(() => {});
+
+        const emojis = ["❤️", "💕", "💖", "💌", "🌹", "✨", "🥰"];
+        for (let i = 0; i < 80; i++) {
+            const el = document.createElement("div");
+            el.classList.add("float");
+            el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            el.style.left = Math.random() * 95 + "vw";
+            el.style.animationDuration = (Math.random() * 3.5 + 2.5) + "s";
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 6000);
+        }
+
+        setTimeout(() => {
+            customAlert.style.display = "block";
+            setTimeout(() => customAlert.style.display = "none", 2800);
+        }, 600);
+    }
+</script>
+
+</body>
+</html>
